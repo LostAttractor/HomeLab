@@ -11,10 +11,14 @@
     (modulesPath + "/profiles/qemu-guest.nix")
   ];
 
-  boot.kernelParams = [ 
-    "zswap.enabled=1"
-    "zswap.shrinker_enabled=1"
-    "systemd.setenv=SYSTEMD_SULOGIN_FORCE=1"
+  boot.kernelParams = lib.mkMerge [
+    [
+      "zswap.enabled=1"
+      "zswap.shrinker_enabled=1"
+      "systemd.setenv=SYSTEMD_SULOGIN_FORCE=1"
+    ]
+    # Put tty0 after Proxmox's ttyS0 so systemd shows boot and shutdown status in noVNC.
+    (lib.mkAfter [ "console=tty0" ])
   ];
 
   # UEFI
